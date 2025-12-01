@@ -1,64 +1,58 @@
-from django.urls import path, include
+from django.urls import path
 
-# Web Views
-from .views.web.home_views import HomeView
-from .views.web.auth_views import (
-    SignupView,
-    LoginView,
-    LogoutView,
-    ChangePasswordView,
-)
-from .views.web.account_views import (
-    DashboardView,
-    ProfileView,
-)
-from .views.web.entry_views import (
-    EntryListView,
-    EntryCreateView,
-    EntryDetailView,
-)
-from .views.web.repayment_views import (
-    RepaymentPlanView,
-    RepaymentDetailView,
-)
+# Auth APIs
+from .views.api.auth_api import SignupAPI, LoginAPI, LogoutAPI, RefreshTokenAPI
 
-# ---------------------------
-# Grouped URLs (Web)
-# ---------------------------
+# Profile
+from .views.api.profile_api import ProfileAPI
 
-auth_urls = [
-    path("signup/", SignupView.as_view(), name="signup"),
-    path("login/", LoginView.as_view(), name="login"),
-    path("logout/", LogoutView.as_view(), name="logout"),
-    path("change-password/", ChangePasswordView.as_view(), name="change-password"),
-]
+# Entry
+from .views.api.entry_api import EntryListAPI, EntryCreateAPI, EntryDetailAPI,SettleEntryAPI,DeleteEntryAPI,UpdatePriorityAPI
 
-account_urls = [
-    path("dashboard/", DashboardView.as_view(), name="dashboard"),
-    path("profile/", ProfileView.as_view(), name="profile"),
-]
+# Repayment
+from .views.api.repayment_plan_api import RepaymentPlanGenerateAPI,RepaymentSettingsAPI
 
-entry_urls = [
-    path("", EntryListView.as_view(), name="entry-list"),
-    path("create/", EntryCreateView.as_view(), name="entry-create"),
-    path("<int:pk>/", EntryDetailView.as_view(), name="entry-detail"),
-]
+# Dashboard
+from .views.api.dashboard_api import DashboardAPI
 
-repayment_urls = [
-    path("", RepaymentPlanView.as_view(), name="repayment-plan"),
-    path("<int:pk>/", RepaymentDetailView.as_view(), name="repayment-detail"),
-]
-
-# ---------------------------
-# Main Web URL Patterns
-# ---------------------------
 
 urlpatterns = [
-    path("", HomeView.as_view(), name="home"),
+    # ---------------------
+    # Auth (Public)
+    # ---------------------
+    path("auth/signup/", SignupAPI.as_view(), name="api-signup"),
+    path("auth/login/", LoginAPI.as_view(), name="api-login"),
+    path("auth/refresh/", RefreshTokenAPI.as_view(), name="api-refresh"),   # << NEW
+    path("auth/logout/", LogoutAPI.as_view(), name="api-logout"),
+    
+    # ---------------------
+    # Profile (Protected)
+    # ---------------------
+    path("profile/<int:user_id>/", ProfileAPI.as_view(), name="api-profile"),
 
-    # Web grouped routes
-    path("auth/", include(auth_urls)),
-    path("account/", include(account_urls)),
-    path("entries/", include(entry_urls)),
-    path("repayment/", include(repayment_urls)),
+    # ---------------------
+    # Entries (Protected)
+    # ---------------------
+    path("entries/<int:user_id>/", EntryListAPI.as_view(), name="api-entry-list"),
+    path("entry/create/<int:user_id>/", EntryCreateAPI.as_view(), name="api-entry-create"),
+    path("entry/<int:entry_id>/", EntryDetailAPI.as_view(), name="api-entry-detail"),
+    # in debts/api_urls.py (add under Entries section)
+    path("entry/priority/<int:entry_id>/", UpdatePriorityAPI.as_view(), name="api-entry-priority"),
+
+    path("entry/settle/<int:entry_id>/", SettleEntryAPI.as_view(), name="api-entry-settle"),
+    path("entry/delete/<int:entry_id>/", DeleteEntryAPI.as_view(), name="api-entry-delete"),
+
+    # ---------------------
+    # Repayment (Protected)
+    # ---------------------
+    # path("repayment/<int:user_id>/", RepaymentPlanAPI.as_view(), name="api-repayment-plan"),
+    # path("repayment/detail/<int:entry_id>/", RepaymentDetailAPI.as_view(), name="api-repayment-detail"),
+    path("repayment/plan/", RepaymentPlanGenerateAPI.as_view(), name="repayment-plan-generate"),
+    path("repayment/settings/", RepaymentSettingsAPI.as_view(), name="repayment-settings"),
+
+    # ---------------------
+    # Dashboard (Protected)
+    # ---------------------
+
+    path("dashboard/<int:user_id>/", DashboardAPI.as_view(), name="api-dashboard"),
 ]
