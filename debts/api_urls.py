@@ -7,10 +7,10 @@ from .views.api.auth_api import SignupAPI, LoginAPI, LogoutAPI, RefreshTokenAPI
 from .views.api.profile_api import ProfileAPI
 
 # Entry
-from .views.api.entry_api import EntryListAPI, EntryCreateAPI, EntryDetailAPI,SettleEntryAPI,DeleteEntryAPI
+from .views.api.entry_api import EntryListAPI, EntryCreateAPI, EntryDetailAPI,SettleEntryAPI,DeleteEntryAPI,UpdatePriorityAPI
 
 # Repayment
-from .views.api.repayment_plan_api import RepaymentPlanGenerateAPI
+from .views.api.repayment_plan_api import RepaymentPlanGenerateAPI,RepaymentSettingsAPI
 
 # Dashboard
 from .views.api.dashboard_api import DashboardAPI
@@ -37,7 +37,8 @@ urlpatterns = [
     path("entry/create/<int:user_id>/", EntryCreateAPI.as_view(), name="api-entry-create"),
     path("entry/<int:entry_id>/", EntryDetailAPI.as_view(), name="api-entry-detail"),
     # in debts/api_urls.py (add under Entries section)
-    
+    path("entry/priority/<int:entry_id>/", UpdatePriorityAPI.as_view(), name="api-entry-priority"),
+
     path("entry/settle/<int:entry_id>/", SettleEntryAPI.as_view(), name="api-entry-settle"),
     path("entry/delete/<int:entry_id>/", DeleteEntryAPI.as_view(), name="api-entry-delete"),
 
@@ -47,6 +48,7 @@ urlpatterns = [
     # path("repayment/<int:user_id>/", RepaymentPlanAPI.as_view(), name="api-repayment-plan"),
     # path("repayment/detail/<int:entry_id>/", RepaymentDetailAPI.as_view(), name="api-repayment-detail"),
     path("repayment/plan/", RepaymentPlanGenerateAPI.as_view(), name="repayment-plan-generate"),
+    path("repayment/settings/", RepaymentSettingsAPI.as_view(), name="repayment-settings"),
 
     # ---------------------
     # Dashboard (Protected)

@@ -97,12 +97,11 @@ class _HomePageState extends State<HomePage> {
         final parsed = data.map<Map<String, dynamic>>((e) {
           return {
             "id": e["id"],
-            "friend_name": e["friend_name"] ?? "Unknown",
+            "title": e["friend_name"],
             "amount": (e["amount"] ?? 0).toDouble(),
             "entry_type": e["entry_type"] ?? "TAKE",
-            "category": e["category"] ?? "-",
             "is_settled": e["is_settled"] ?? false,
-            "created_at": e["created_at"],
+            "created_at": e["created_at"] ?? "",
           };
         }).toList();
 
@@ -490,13 +489,32 @@ class _HomePageState extends State<HomePage> {
                             final e = filtered[i];
                             return Card(
                               child: ListTile(
-                                title: Text(e["friend_name"]),
-                                subtitle: Text(
-                                    "₹ ${e["amount"]} • ${e["entry_type"]} • ${e["category"]}"),
-                                trailing: const Icon(Icons.arrow_forward_ios,
-                                    size: 14),
-                                onTap: () =>
-                                    context.go("/entry/${e["id"]}"),
+                                title: Row(
+                                  children: [
+                                    Text(e["title"], style: const TextStyle(fontSize: 16)),
+                                    const SizedBox(width: 8),
+
+                                    // STATUS BADGE
+                                    Container(
+                                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                      decoration: BoxDecoration(
+                                        color: e["is_settled"] == true ? Colors.green : Colors.red,
+                                        borderRadius: BorderRadius.circular(12),
+                                      ),
+                                      child: Text(
+                                        e["is_settled"] == true ? "SETTLED" : "UNSETTLED",
+                                        style: const TextStyle(
+                                          color: Colors.white,
+                                          fontSize: 10,
+                                          fontWeight: FontWeight.bold,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                subtitle: Text("₹ ${e["amount"].toStringAsFixed(0)} • ${e["entry_type"]}"),
+                                trailing: const Icon(Icons.arrow_forward_ios, size: 14),
+                                onTap: () => context.go("/entry/${e["id"]}"),
                               ),
                             );
                           },

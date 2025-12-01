@@ -1,5 +1,6 @@
 # debts/serializers/entry_serializers.py
 from rest_framework import serializers
+from debts.models import Entry
 
 class EntryListSerializer(serializers.Serializer):
     user_id = serializers.IntegerField()
@@ -14,3 +15,6 @@ class EntryCreateSerializer(serializers.Serializer):
 
 class EntryDetailSerializer(serializers.Serializer):
     entry_id = serializers.IntegerField()
+    class Meta:
+        model = Entry
+        fields = ["id", "friend_name", "amount", "entry_type", "category", "notes", "created_at", "priority"]
