@@ -24,7 +24,7 @@ class RepaymentPlanController:
         self.rent = to_float(request_data.get("rent"))
         self.expenses = to_float(request_data.get("expenses"))
         self.essentials = to_float(request_data.get("essentials"))
-
+        
         self.priorities_input = request_data.get("priorities") or {}
         self.user = user
         self._result = None
@@ -61,16 +61,16 @@ class RepaymentPlanController:
         for d in debts_qs:
             friend = d.friend_name
             amt = to_float(d.amount)
-            try:
-                pr = int(self.priorities_input.get(friend, 3))
-            except:
-                pr = 3
-            pr = max(0, min(5, pr))
+
+            # priority now comes directly from Entry model field
+            pr = int(getattr(d, "priority", 3))
+            pr = max(0, min(5, pr))  # ensure valid range (0–5)
+
 
             debts.append({
                 "friend": friend,
                 "remaining": amt,
-                "priority": pr
+                "priority": pr  
             })
 
         debts = [d for d in debts if d["remaining"] > 0.01]

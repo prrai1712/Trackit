@@ -48,7 +48,7 @@ class Entry(CommonModel):
     # ---- FRIEND INFO ----
     friend_name = models.CharField(max_length=255)
     amount = models.DecimalField(max_digits=12, decimal_places=2)
-
+    priority = models.IntegerField(default=3) 
     # ---- TYPE (LIKE CHALLAN constants) ----
     entry_type = models.CharField(
         max_length=20,

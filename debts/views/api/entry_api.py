@@ -118,3 +118,34 @@ class DeleteEntryAPI(AuthMixin, APIView):
 
         entry.delete()
         return Response(generate_success_response({"id": entry_id}), status=status.HTTP_200_OK)
+
+
+class UpdatePriorityAPI(AuthMixin, APIView):
+    def post(self, request, entry_id):
+        auth_error = self.require_authentication()
+        if auth_error:
+            return auth_error
+
+        priority = request.data.get("priority")
+        if priority is None:
+            return Response({"success": False, "message": "Priority required"}, status=400)
+
+        try:
+            priority = int(priority)
+            if priority < 0 or priority > 5:
+                raise Exception()
+        except:
+            return Response({"success": False, "message": "Priority must be 0-5"}, status=400)
+
+        try:
+            entry = Entry.objects.get(id=entry_id)
+            entry.priority = priority
+            entry.save()
+
+            return Response({
+                "success": True,
+                "message": "Priority updated",
+                "data": {"priority": priority}
+            })
+        except Entry.DoesNotExist:
+            return Response({"success": False, "message": "Entry not found"}, status=404)
