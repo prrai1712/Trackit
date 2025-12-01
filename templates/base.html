@@ -1,0 +1,148 @@
+{% load static %}
+
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>{% block title %}TrackIt{% endblock %}</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <!-- FIX DARK-MODE LEAK FROM CDN -->
+  <style>
+    @media (prefers-color-scheme: dark) {
+      html:not(.dark) .dark\:bg-gray-800,
+      html:not(.dark) .dark\:bg-gray-700 {
+        background-color: transparent !important;
+      }
+
+      html:not(.dark) .dark\:text-gray-300,
+      html:not(.dark) .dark\:text-gray-200,
+      html:not(.dark) .dark\:text-gray-100 {
+        color: inherit !important;
+      }
+    }
+
+    /* Force bg-white in light */
+    html:not(.dark) .bg-white {
+      background-color: #ffffff !important;
+    }
+
+    /* FIX: force black text in light even if dark: text is applied */
+    html:not(.dark) .dark\:text-gray-300 {
+      color: #000000 !important;
+    }
+
+    /* card inside card */
+    .inner-card {
+      background-color: #ffffff;
+    }
+    html.dark .inner-card {
+      background-color: #1f2937 !important;
+    }
+
+    /* Inputs */
+    input, select, textarea {
+      background: #ffffff;
+      color: #000000;
+    }
+    html.dark input, html.dark select, html.dark textarea {
+      background: #1f2937;
+      color: #ffffff;
+    }
+  </style>
+
+  <!-- Tailwind config -->
+  <script>
+    tailwind = { config: { darkMode: "class" } };
+  </script>
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Axios -->
+  <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+
+  <style>
+    html.dark body {
+      background: #0f172a;
+      color: #e5e7eb;
+    }
+    body {
+      background: #f8fafc;
+    }
+
+    .table-header-light {
+      background-color: #ffffff;
+    }
+    html.dark .table-header-light {
+      background-color: #374151;
+    }
+  </style>
+
+  <!-- Default theme = DARK -->
+  <script>
+    if (localStorage.getItem("dark") === null) {
+      localStorage.setItem("dark", "true");
+    }
+
+    if (localStorage.getItem("dark") === "true") {
+      document.documentElement.classList.add("dark");
+    }
+  </script>
+</head>
+
+<body class="transition-all duration-200">
+
+<!-- NAVBAR -->
+<nav class="bg-indigo-600 text-white px-6 py-3 flex items-center justify-between shadow-md sticky top-0 z-50">
+  <a href="/homepage/" class="flex items-center gap-3">
+    <img src="{% static 'logo/trackit-logo.svg' %}" class="w-8 h-8" />
+    <span class="font-bold text-xl tracking-wide">TrackIt</span>
+  </a>
+
+  <div class="hidden md:flex items-center gap-6">
+    <a href="/repayment-plan/" class="hover:text-gray-200">Repayment Plan</a>
+    <a href="/dashboard/" class="hover:text-gray-200">Dashboard</a>
+
+    <form action="/accounts/logout/" method="post" class="inline">
+      {% csrf_token %}
+      <button class="hover:text-gray-200">Logout</button>
+    </form>
+
+    <button id="themeToggle" class="px-3 py-1 bg-gray-700 rounded text-sm">🌙</button>
+  </div>
+
+  <button id="menuBtn" class="md:hidden text-2xl">☰</button>
+</nav>
+
+<!-- Mobile Menu -->
+<div id="mobileMenu" class="hidden bg-indigo-700 text-white md:hidden flex flex-col px-6 py-4 space-y-3">
+  <a href="/repayment-plan/">Repayment Plan</a>
+  <a href="/dashboard/">Dashboard</a>
+
+  <form action="/accounts/logout/" method="post">
+    {% csrf_token %}
+    <button class="text-left">Logout</button>
+  </form>
+
+  <button id="themeToggleMobile" class="px-3 py-1 bg-gray-900 rounded text-sm">🌙</button>
+</div>
+
+<script>
+  document.getElementById('menuBtn').onclick = () =>
+    document.getElementById('mobileMenu').classList.toggle('hidden');
+
+  const toggleTheme = () => {
+    const isDark = document.documentElement.classList.toggle("dark");
+    localStorage.setItem("dark", isDark ? "true" : "false");
+  };
+
+  document.getElementById("themeToggle").onclick = toggleTheme;
+  document.getElementById("themeToggleMobile").onclick = toggleTheme;
+</script>
+
+<main class="container mx-auto px-4 py-6">
+  {% block content %}{% endblock %}
+</main>
+
+</body>
+</html>
+

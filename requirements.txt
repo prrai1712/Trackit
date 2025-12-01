@@ -1,0 +1,22 @@
+Django==5.2.8
+djangorestframework==3.15.2
+djangorestframework-simplejwt==5.3.1
+
+# Database
+mysqlclient==2.2.7
+
+# CORS
+django-cors-headers==4.4.0
+
+# Env Handling
+python-dotenv==1.0.1
+
+# Images & File utilities
+Pillow==10.4.0
+
+# For Swagger (API Docs) – optional but recommended
+drf-yasg==1.21.7
+
+# Other useful utilities
+requests==2.32.3
+python-dateutil==2.9.0.post0
