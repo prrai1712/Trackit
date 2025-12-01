@@ -1,4 +1,4 @@
-# TrackIt
+# TrackIT
 
 1. Create virtualenv:
    python -m venv .venv
