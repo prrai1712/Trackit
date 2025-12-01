@@ -2,6 +2,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import '../../services/api_client.dart';
+import '../../widgets/app_top_bar.dart';
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
@@ -12,8 +13,8 @@ class HomePage extends StatefulWidget {
 
 class _HomePageState extends State<HomePage> {
   final userId = ApiClient.currentUserId!;
-  double totalIn = 0.0;   // GIVE (they owe you)
-  double totalOut = 0.0;  // TAKE (you owe them)
+  double totalIn = 0.0; // GIVE (they owe you)
+  double totalOut = 0.0; // TAKE (you owe them)
   double netBalance = 0.0;
   int totalEntriesCount = 0;
 
@@ -64,7 +65,7 @@ class _HomePageState extends State<HomePage> {
 
         setState(() {
           totalOut = totalTake; // TAKE
-          totalIn = totalGive;  // GIVE
+          totalIn = totalGive; // GIVE
           netBalance = totalIn - totalOut;
         });
 
@@ -118,12 +119,10 @@ class _HomePageState extends State<HomePage> {
   List<Map<String, dynamic>> getFilteredEntries() {
     List<Map<String, dynamic>> result = [...entries];
 
-    // Filter by Type
     if (filterType != "All") {
       result = result.where((e) => e["entry_type"] == filterType).toList();
     }
 
-    // Filter by Status
     if (filterStatus != "All") {
       result = result.where((e) {
         final settled = e["is_settled"] ?? false;
@@ -131,7 +130,6 @@ class _HomePageState extends State<HomePage> {
       }).toList();
     }
 
-    // Sorting
     if (sortOrder == "asc") {
       result.sort((a, b) => a["amount"].compareTo(b["amount"]));
     } else if (sortOrder == "desc") {
@@ -140,6 +138,7 @@ class _HomePageState extends State<HomePage> {
 
     return result;
   }
+
 
   // ============================
   // ADD ENTRY API
@@ -213,37 +212,8 @@ class _HomePageState extends State<HomePage> {
     final filtered = getFilteredEntries();
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text("TrackIt"),
-        actions: [
-          TextButton(
-            onPressed: netBalance < 0
-                ? () => context.go("/repayment/")
-                : null,
-            child: Text(
-              "Repayment Plan",
-              style: TextStyle(
-                color: netBalance < 0 ? Colors.white : Colors.white54,
-              ),
-            ),
-          ),
-          TextButton(
-            onPressed: () => context.go("/dashboard/"),
-            child: const Text("Dashboard",
-                style: TextStyle(color: Colors.white)),
-          ),
-          TextButton(
-            onPressed: () {
-              ApiClient.clearToken();
-              context.go("/login");
-            },
-            child:
-                const Text("Logout", style: TextStyle(color: Colors.white)),
-          ),
-        ],
-      ),
+      appBar: AppTopBar(netBalance: netBalance),
 
-      // MAIN BODY
       body: loading
           ? const Center(child: CircularProgressIndicator())
           : SingleChildScrollView(
@@ -269,7 +239,6 @@ class _HomePageState extends State<HomePage> {
 
                         Row(
                           children: [
-                            // Friend filter
                             Expanded(
                               child: TextField(
                                 decoration: const InputDecoration(
@@ -279,7 +248,6 @@ class _HomePageState extends State<HomePage> {
                             ),
                             const SizedBox(width: 12),
 
-                            // Entry Type filter
                             DropdownButton<String>(
                               value: filterType,
                               items: const [
@@ -295,7 +263,6 @@ class _HomePageState extends State<HomePage> {
                             ),
                             const SizedBox(width: 12),
 
-                            // Status filter
                             DropdownButton<String>(
                               value: filterStatus,
                               items: const [
@@ -313,7 +280,6 @@ class _HomePageState extends State<HomePage> {
                             ),
                             const SizedBox(width: 12),
 
-                            // Sorting button
                             IconButton(
                               icon: Icon(
                                 sortOrder == "asc"
@@ -342,7 +308,7 @@ class _HomePageState extends State<HomePage> {
                   const SizedBox(height: 18),
 
                   // ============================
-                  // ADD ENTRY SECTION
+                  // ADD ENTRY SECTION (UPDATED RESPONSIVE WRAP)
                   // ============================
                   Container(
                     padding: const EdgeInsets.all(18),
@@ -357,25 +323,29 @@ class _HomePageState extends State<HomePage> {
                                 fontSize: 18, fontWeight: FontWeight.bold)),
                         const SizedBox(height: 12),
 
-                        Row(
+                        Wrap(
+                          spacing: 12,
+                          runSpacing: 12,
                           children: [
-                            Expanded(
+                            SizedBox(
+                              width: 200,
                               child: TextField(
-                                  controller: friendController,
-                                  decoration: const InputDecoration(
-                                      hintText: "Friend Name")),
+                                controller: friendController,
+                                decoration: const InputDecoration(
+                                  hintText: "Friend Name",
+                                ),
+                              ),
                             ),
-                            const SizedBox(width: 12),
 
                             SizedBox(
                               width: 120,
                               child: TextField(
                                 controller: amountController,
-                                decoration:
-                                    const InputDecoration(hintText: "Amount"),
+                                decoration: const InputDecoration(
+                                  hintText: "Amount",
+                                ),
                               ),
                             ),
-                            const SizedBox(width: 12),
 
                             DropdownButton<String>(
                               value: entryType,
@@ -388,15 +358,16 @@ class _HomePageState extends State<HomePage> {
                               onChanged: (v) =>
                                   setState(() => entryType = v!),
                             ),
-                            const SizedBox(width: 12),
 
-                            Expanded(
+                            SizedBox(
+                              width: 180,
                               child: TextField(
-                                  controller: categoryController,
-                                  decoration: const InputDecoration(
-                                      hintText: "Category")),
+                                controller: categoryController,
+                                decoration: const InputDecoration(
+                                  hintText: "Category",
+                                ),
+                              ),
                             ),
-                            const SizedBox(width: 12),
 
                             ElevatedButton(
                               onPressed: adding ? null : addEntry,
@@ -413,59 +384,71 @@ class _HomePageState extends State<HomePage> {
                       ],
                     ),
                   ),
-
                   const SizedBox(height: 18),
 
                   // ============================
                   // SUMMARY CARDS
                   // ============================
-                  Row(children: [
-                    Expanded(
-                      child: summaryCard(
-                        "Total Take (You Owe)",
-                        Text(
-                          "₹ ${totalOut.toStringAsFixed(0)}",
-                          style: const TextStyle(
+                  Row(
+                    children: [
+                      // LEFT → Total Take
+                      Expanded(
+                        child: summaryCard(
+                          "Total Take (You Owe)",
+                          Text(
+                            "₹ ${totalOut.toStringAsFixed(0)}",
+                            style: const TextStyle(
                               fontSize: 28,
                               fontWeight: FontWeight.bold,
-                              color: Colors.red),
+                              color: Colors.red,
+                            ),
+                          ),
+                          color: Colors.red.withOpacity(0.2),
                         ),
-                        color: Colors.red.withOpacity(0.2),
                       ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: summaryCard(
-                        "Total Give (They Owe You)",
-                        Text(
-                          "₹ ${totalIn.toStringAsFixed(0)}",
-                          style: const TextStyle(
+
+                      const SizedBox(width: 12),
+
+                      // CENTER → Net Balance
+                      Expanded(
+                        child: summaryCard(
+                          "Net Balance",
+                          Text(
+                            "₹ ${netBalance.toStringAsFixed(0)}",
+                            style: TextStyle(
                               fontSize: 28,
                               fontWeight: FontWeight.bold,
-                              color: Colors.green),
+                              color: netBalance >= 0
+                                  ? Colors.green
+                                  : Colors.red,
+                            ),
+                          ),
+                          color: (netBalance >= 0
+                                  ? Colors.green
+                                  : Colors.red)
+                              .withOpacity(0.2),
                         ),
-                        color: Colors.green.withOpacity(0.2),
                       ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: summaryCard(
-                        "Net Balance",
-                        Text(
-                          "₹ ${netBalance.toStringAsFixed(0)}",
-                          style: TextStyle(
+
+                      const SizedBox(width: 12),
+
+                      // RIGHT → Total Give
+                      Expanded(
+                        child: summaryCard(
+                          "Total Give (They Owe You)",
+                          Text(
+                            "₹ ${totalIn.toStringAsFixed(0)}",
+                            style: const TextStyle(
                               fontSize: 28,
                               fontWeight: FontWeight.bold,
-                              color:
-                                  netBalance >= 0 ? Colors.green : Colors.red),
+                              color: Colors.green,
+                            ),
+                          ),
+                          color: Colors.green.withOpacity(0.2),
                         ),
-                        color: (netBalance >= 0
-                                ? Colors.green
-                                : Colors.red)
-                            .withOpacity(0.2),
                       ),
-                    ),
-                  ]),
+                    ],
+                  ),
 
                   const SizedBox(height: 18),
 
@@ -491,18 +474,26 @@ class _HomePageState extends State<HomePage> {
                               child: ListTile(
                                 title: Row(
                                   children: [
-                                    Text(e["title"], style: const TextStyle(fontSize: 16)),
+                                    Text(e["title"],
+                                        style:
+                                            const TextStyle(fontSize: 16)),
                                     const SizedBox(width: 8),
 
                                     // STATUS BADGE
                                     Container(
-                                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                      padding: const EdgeInsets.symmetric(
+                                          horizontal: 8, vertical: 4),
                                       decoration: BoxDecoration(
-                                        color: e["is_settled"] == true ? Colors.green : Colors.red,
-                                        borderRadius: BorderRadius.circular(12),
+                                        color: e["is_settled"] == true
+                                            ? Colors.green
+                                            : Colors.red,
+                                        borderRadius:
+                                            BorderRadius.circular(12),
                                       ),
                                       child: Text(
-                                        e["is_settled"] == true ? "SETTLED" : "UNSETTLED",
+                                        e["is_settled"] == true
+                                            ? "SETTLED"
+                                            : "UNSETTLED",
                                         style: const TextStyle(
                                           color: Colors.white,
                                           fontSize: 10,
@@ -512,9 +503,14 @@ class _HomePageState extends State<HomePage> {
                                     ),
                                   ],
                                 ),
-                                subtitle: Text("₹ ${e["amount"].toStringAsFixed(0)} • ${e["entry_type"]}"),
-                                trailing: const Icon(Icons.arrow_forward_ios, size: 14),
-                                onTap: () => context.go("/entry/${e["id"]}"),
+                                subtitle: Text(
+                                    "₹ ${e["amount"].toStringAsFixed(0)} • ${e["entry_type"]}"),
+                                trailing: const Icon(
+                                  Icons.arrow_forward_ios,
+                                  size: 14,
+                                ),
+                                onTap: () =>
+                                    context.go("/entry/${e["id"]}"),
                               ),
                             );
                           },

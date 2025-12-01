@@ -1,6 +1,7 @@
 // lib/screens/repayment/repayment_page.dart
 import 'package:flutter/material.dart';
 import '../../services/api_client.dart';
+import '../../widgets/app_top_bar.dart';
 
 class RepaymentPage extends StatefulWidget {
   const RepaymentPage({super.key});
@@ -140,7 +141,7 @@ class _RepaymentPageState extends State<RepaymentPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text("Repayment Plan")),
+      appBar: AppTopBar(),
       body: loading
           ? const Center(child: CircularProgressIndicator())
           : SingleChildScrollView(

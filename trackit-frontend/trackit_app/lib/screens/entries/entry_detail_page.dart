@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../services/api_client.dart';
+import '../../widgets/app_top_bar.dart';
+import 'package:go_router/go_router.dart';
 
 class EntryDetailPage extends StatefulWidget {
   final String entryId;
@@ -63,7 +65,7 @@ class _EntryDetailPageState extends State<EntryDetailPage> {
               .showSnackBar(const SnackBar(content: Text("Entry deleted")));
 
           // Go Home
-          Navigator.pop(context, true);
+          context.go("/home");
         }
       }
     } catch (e) {
@@ -113,7 +115,7 @@ class _EntryDetailPageState extends State<EntryDetailPage> {
     int currentPriority = entry!["priority"] ?? 3;
 
     return Scaffold(
-      appBar: AppBar(title: const Text("Entry Detail")),
+      appBar: AppTopBar(),
       body: Padding(
         padding: const EdgeInsets.all(18),
         child: Column(

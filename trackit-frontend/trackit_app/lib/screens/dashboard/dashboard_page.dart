@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../services/api_client.dart';
+import '../../widgets/app_top_bar.dart';
+
 
 class DashboardPage extends StatefulWidget {
   const DashboardPage({super.key});
@@ -64,9 +66,7 @@ class _DashboardPageState extends State<DashboardPage> {
     final friends = dashboard["friends"] ?? {};
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text("Dashboard"),
-      ),
+      appBar: AppTopBar(),
       body: loading
           ? const Center(child: CircularProgressIndicator())
           : SingleChildScrollView(
